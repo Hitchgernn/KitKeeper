@@ -49,6 +49,19 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref LoansTable
+      # Least privilege: exactly four DynamoDB actions on this one table, no wildcards.
+      # SAM also attaches the basic execution policy, which allows writing CloudWatch Logs.
+      # Do not swap this for DynamoDBCrudPolicy: it also grants Scan, Query and Batch actions.
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+              Resource: !GetAtt LoansTable.Arn
       Events:
         CreateLoan:
           Type: HttpApi

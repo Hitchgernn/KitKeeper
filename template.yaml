@@ -88,7 +88,22 @@ Resources:
             Method: DELETE
             Path: /loans/{loanId}
 
+  # Created explicitly so retention is 7 days. Lambda's own log group never expires.
+  LoansFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${LoansFunction}"
+      RetentionInDays: 7
+      Tags:
+        - Key: project
+          Value: kitkeeper
+        - Key: env
+          Value: dev
+
 Outputs:
+  ApiEndpoint:
+    Description: Base URL of the HTTP API
+    Value: !Sub "https://${KitKeeperApi}.execute-api.${AWS::Region}.amazonaws.com"
   TableName:
     Description: DynamoDB table that stores loans
     Value: !Ref LoansTable

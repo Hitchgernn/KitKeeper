@@ -12,9 +12,8 @@ derived when read and never stored.
 |---|---|
 | Architecture and design brief | Done, see `docs/` |
 | SAM template (HTTP API, Lambda, DynamoDB, IAM, log group) | Done, passes `cfn-lint` |
-| Validation logic and unit tests | Done, 26 tests passing |
-| Lambda routing | Done. The four route handlers are **stubs that answer 501** |
-| CRUD logic (DynamoDB reads and writes) | Not started |
+| Validation logic and unit tests | Done |
+| CRUD routes (POST, GET, PUT, DELETE) | Done. 53 tests pass against an emulated DynamoDB table (moto) |
 | Deployed to AWS and evidence captured | Not started |
 
 ## Architecture

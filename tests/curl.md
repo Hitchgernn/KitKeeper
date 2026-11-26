@@ -7,8 +7,6 @@ Run these against the deployed stack and save the output as evidence. Replace th
 export API_URL="https://<api-id>.execute-api.ap-southeast-1.amazonaws.com"
 ```
 
-Expected status codes are the target behaviour. Until a route is implemented it answers `501`.
-
 ## Happy path
 
 ### 1. Create a loan (expect 201)

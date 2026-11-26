@@ -1,0 +1,32 @@
+{
+  "brand": "KitKeeper",
+  "tagline": "Equipment out. Equipment back.",
+  "brief": "A serverless loan tracker for a campus electronics lab. Staff record who borrowed which kit, when it is due and whether it came back. The mark should feel reliable, practical, technical and tidy.",
+  "adjectives": ["reliable", "practical", "technical", "tidy"],
+  "criteria": "Success: reads as a K at a glance, survives 16 px, works in one colour, avoids padlock, clipboard and cloud clichés.",
+  "industry": "software",
+  "nav": ["Loans", "Equipment", "Docs"],
+  "brand_color": "#E0731A",
+  "tile_color": "#1F2622",
+  "greyscale": false,
+  "designer": "KitKeeper project",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "K, out on loan",
+      "symbol": "../svg/kitkeeper-symbol.svg",
+      "lockup": "../svg/kitkeeper-horizontal.svg",
+      "symbol_on_tile": "../svg/kitkeeper-symbol-small-reversed.svg",
+      "lockup_on_dark": "../svg/kitkeeper-horizontal-reversed.svg",
+      "symbol_on_dark": "../svg/kitkeeper-symbol-reversed.svg",
+      "idea": "A K whose lower leg is detached and picked out in amber: the kit is out, and it comes back.",
+      "rationale": [
+        "Letterform first, so it works as favicon and app icon",
+        "The amber piece is the one thing on loan, a literal status marker",
+        "Two colours, exact 45 degree geometry, no gradients"
+      ]
+    }
+  ],
+  "recommendation": "Use the K, out on loan mark with the small-size cut for favicon and app icon.",
+  "next_steps": ["Approve the mark", "Use the horizontal lockup in the design brief", "Reuse the web icon set in the README and any future frontend"]
+}

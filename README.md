@@ -14,7 +14,7 @@ derived when read and never stored.
 | SAM template (HTTP API, Lambda, DynamoDB, IAM, log group) | Done, passes `cfn-lint` |
 | Validation logic and unit tests | Done |
 | CRUD routes (POST, GET, PUT, DELETE) | Done. 53 tests pass against an emulated DynamoDB table (moto) |
-| Deployed to AWS and evidence captured | Not started |
+| Deployed to AWS and evidence captured | Done, see `evidence/` (21 of 21 smoke tests pass) |
 
 ## Architecture
 
@@ -123,8 +123,8 @@ by the hour: NAT gateways, VPC endpoints, WAF, Secrets Manager, customer-managed
 template.yaml         SAM template
 src/handler.py        Lambda entry point and routing
 src/validation.py     pure validation helpers
-tests/                pytest unit tests and curl commands
+tests/                pytest unit tests, curl commands and a deployed smoke test
 docs/                 design brief (docx), architecture diagram, script that rebuilds the brief
 assets/logo/          logo kit and usage guidelines
-evidence/             screenshots and command output from the deployed stack (added after deployment)
+evidence/             screenshots and command output from the deployed stack, with a caption index
 ```

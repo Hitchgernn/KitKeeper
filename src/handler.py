@@ -86,6 +86,20 @@ def create_loan(event):
     return response(201, present(item))
 
 
+def loan_id_from(event):
+    return ((event.get("pathParameters") or {}).get("loanId") or "").strip()
+
+
+def get_loan(event):
+    loan_id = loan_id_from(event)
+    if not loan_id:
+        return error(400, "loanId is required")
+    item = get_table().get_item(Key={"loanId": loan_id}).get("Item")
+    if item is None:
+        return error(404, "loan not found")
+    return response(200, present(item))
+
+
 def not_implemented(event):
     return error(501, "not implemented yet")
 
@@ -93,7 +107,7 @@ def not_implemented(event):
 # route key -> handler
 ROUTES = {
     "POST /loans": create_loan,
-    "GET /loans/{loanId}": not_implemented,
+    "GET /loans/{loanId}": get_loan,
     "PUT /loans/{loanId}": not_implemented,
     "DELETE /loans/{loanId}": not_implemented,
 }

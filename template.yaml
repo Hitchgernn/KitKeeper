@@ -22,3 +22,25 @@ Resources:
       Tags:
         project: kitkeeper
         env: dev
+
+  LoansTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: KitKeeperLoans
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: loanId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: loanId
+          KeyType: HASH
+      Tags:
+        - Key: project
+          Value: kitkeeper
+        - Key: env
+          Value: dev
+
+Outputs:
+  TableName:
+    Description: DynamoDB table that stores loans
+    Value: !Ref LoansTable

@@ -1,0 +1,24 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: KitKeeper, serverless equipment loan tracker (API Gateway HTTP API, Lambda, DynamoDB)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    MemorySize: 128
+    Timeout: 10
+    Tags:
+      project: kitkeeper
+      env: dev
+
+Resources:
+  KitKeeperApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # Throttle every route: 10 requests per second, burst 20.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
+      Tags:
+        project: kitkeeper
+        env: dev

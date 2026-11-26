@@ -158,8 +158,17 @@ def update_loan(event):
     return response(200, present(result["Attributes"]))
 
 
-def not_implemented(event):
-    return error(501, "not implemented yet")
+def delete_loan(event):
+    loan_id = loan_id_from(event)
+    if not loan_id:
+        return error(400, "loanId is required")
+    try:
+        get_table().delete_item(Key={"loanId": loan_id}, ConditionExpression="attribute_exists(loanId)")
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return error(404, "loan not found")
+        raise
+    return response(204)
 
 
 # route key -> handler
@@ -167,7 +176,7 @@ ROUTES = {
     "POST /loans": create_loan,
     "GET /loans/{loanId}": get_loan,
     "PUT /loans/{loanId}": update_loan,
-    "DELETE /loans/{loanId}": not_implemented,
+    "DELETE /loans/{loanId}": delete_loan,
 }
 
 

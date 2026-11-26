@@ -173,3 +173,34 @@ def test_put_bad_input_is_400(table):
     assert call("PUT /loans/{loanId}", loan_id=loan_id, body={"status": "LOST"})[0] == 400
     assert call("PUT /loans/{loanId}", loan_id=loan_id, raw_body="{bad")[0] == 400
     assert call("PUT /loans/{loanId}", loan_id=loan_id)[0] == 400
+
+
+# --- DELETE /loans/{loanId} -------------------------------------------------
+
+def test_delete_removes_the_loan_with_204_and_no_body(table):
+    loan_id = make_loan()
+    result = handler.lambda_handler(make_event("DELETE /loans/{loanId}", loan_id=loan_id), None)
+    assert result["statusCode"] == 204 and result["body"] == ""
+    assert "Item" not in table.get_item(Key={"loanId": loan_id})
+    assert call("GET /loans/{loanId}", loan_id=loan_id)[0] == 404
+
+
+def test_delete_unknown_id_is_404(table):
+    status, body = call("DELETE /loans/{loanId}", loan_id="ghost")
+    assert status == 404 and body == {"error": "loan not found"}
+
+
+def test_delete_only_removes_the_requested_loan(table):
+    keep, drop = make_loan(), make_loan()
+    call("DELETE /loans/{loanId}", loan_id=drop)
+    assert call("GET /loans/{loanId}", loan_id=keep)[0] == 200
+
+
+def test_delete_twice_second_is_404(table):
+    loan_id = make_loan()
+    assert handler.lambda_handler(make_event("DELETE /loans/{loanId}", loan_id=loan_id), None)["statusCode"] == 204
+    assert call("DELETE /loans/{loanId}", loan_id=loan_id)[0] == 404
+
+
+def test_delete_without_path_parameter_is_400(table):
+    assert call("DELETE /loans/{loanId}")[0] == 400

@@ -1,0 +1,23 @@
+# Secrets and local AWS config. Never commit these.
+.aws/
+.env
+.env.*
+*.pem
+*.key
+
+# AWS SAM build output and local deploy config (holds bucket names)
+.aws-sam/
+samconfig.toml
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+~$*

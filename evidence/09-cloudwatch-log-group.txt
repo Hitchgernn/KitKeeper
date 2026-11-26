@@ -1,0 +1,9 @@
+# captured 2026-11-26T13:13:08Z, region ap-southeast-1
+$ aws logs describe-log-groups --log-group-name-prefix /aws/lambda/kitkeeper
+[
+    {
+        "logGroupName": "/aws/lambda/kitkeeper-LoansFunction-EGVZ6gA1s0PM",
+        "retentionInDays": 7,
+        "storedBytes": 0
+    }
+]

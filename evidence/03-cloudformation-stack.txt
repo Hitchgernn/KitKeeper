@@ -1,0 +1,47 @@
+# captured 2026-11-26T13:12:50Z, region ap-southeast-1
+$ aws cloudformation describe-stacks --stack-name kitkeeper
+{
+    "StackName": "kitkeeper",
+    "StackStatus": "CREATE_COMPLETE",
+    "CreationTime": "2026-11-26T13:10:24.759000+00:00",
+    "Tags": [
+        {
+            "Key": "project",
+            "Value": "kitkeeper"
+        },
+        {
+            "Key": "env",
+            "Value": "dev"
+        }
+    ],
+    "Outputs": [
+        {
+            "OutputKey": "TableName",
+            "OutputValue": "KitKeeperLoans",
+            "Description": "DynamoDB table that stores loans"
+        },
+        {
+            "OutputKey": "ApiEndpoint",
+            "OutputValue": "https://<api-id>.execute-api.ap-southeast-1.amazonaws.com",
+            "Description": "Base URL of the HTTP API"
+        }
+    ]
+}
+
+$ aws cloudformation list-stack-resources --stack-name kitkeeper
+---------------------------------------------------------------------------------------
+|                                 ListStackResources                                  |
++-------------------------------------+------------------+----------------------------+
+|              LogicalId              |     Status       |           Type             |
++-------------------------------------+------------------+----------------------------+
+|  KitKeeperApi                       |  CREATE_COMPLETE |  AWS::ApiGatewayV2::Api    |
+|  KitKeeperApiApiGatewayDefaultStage |  CREATE_COMPLETE |  AWS::ApiGatewayV2::Stage  |
+|  LoansFunction                      |  CREATE_COMPLETE |  AWS::Lambda::Function     |
+|  LoansFunctionCreateLoanPermission  |  CREATE_COMPLETE |  AWS::Lambda::Permission   |
+|  LoansFunctionDeleteLoanPermission  |  CREATE_COMPLETE |  AWS::Lambda::Permission   |
+|  LoansFunctionGetLoanPermission     |  CREATE_COMPLETE |  AWS::Lambda::Permission   |
+|  LoansFunctionLogGroup              |  CREATE_COMPLETE |  AWS::Logs::LogGroup       |
+|  LoansFunctionRole                  |  CREATE_COMPLETE |  AWS::IAM::Role            |
+|  LoansFunctionUpdateLoanPermission  |  CREATE_COMPLETE |  AWS::Lambda::Permission   |
+|  LoansTable                         |  CREATE_COMPLETE |  AWS::DynamoDB::Table      |
++-------------------------------------+------------------+----------------------------+

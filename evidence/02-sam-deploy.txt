@@ -1,0 +1,141 @@
+# captured 2026-11-26T13:12:50Z, region ap-southeast-1
+$ sam deploy --stack-name kitkeeper --region ap-southeast-1 --capabilities CAPABILITY_IAM --resolve-s3 --tags project=kitkeeper env=dev --no-confirm-changeset --save-params
+
+Saved parameters to config file 'samconfig.toml' under environment 'default': {'stack_name': 'kitkeeper', 'capabilities': ('CAPABILITY_IAM',), 'resolve_s3': True, 'tags': {'project': 'kitkeeper', 'env': 'dev'}, 'confirm_changeset': False, 'region': 'ap-southeast-1'}
+	Creating the required resources...
+	Successfully created!
+
+	Managed S3 bucket: aws-sam-cli-managed-default-samclisourcebucket-42zimjlfpw2v
+	Auto resolution of buckets can be turned off by setting resolve_s3=False
+	To use a specific S3 bucket, set --s3-bucket=<bucket_name>
+	Above settings can be stored in samconfig.toml
+	Uploading to 0828f434eeefd95a38db29293f33a1c5  4063 / 4063  (100.00%)
+
+	Deploying with following values
+	===============================
+	Stack name                   : kitkeeper
+	Region                       : ap-southeast-1
+	Confirm changeset            : False
+	Disable rollback             : False
+	Deployment s3 bucket         : aws-sam-cli-managed-default-samclisourcebucket-42zimjlfpw2v
+	Capabilities                 : ["CAPABILITY_IAM"]
+	Parameter overrides          : {}
+	Signing Profiles             : {}
+
+Initiating deployment
+=====================
+
+	Uploading to 660878d3c27e340acfc1bfc1dc98b2b9.template  3007 / 3007  (100.00%)
+
+
+Waiting for changeset to be created..
+
+CloudFormation stack changeset
+-------------------------------------------------------------------------------------------------
+Operation                LogicalResourceId        ResourceType             Replacement            
+-------------------------------------------------------------------------------------------------
++ Add                    KitKeeperApiApiGateway   AWS::ApiGatewayV2::Sta   N/A                    
+                         DefaultStage             ge                                              
++ Add                    KitKeeperApi             AWS::ApiGatewayV2::Api   N/A                    
++ Add                    LoansFunctionCreateLoa   AWS::Lambda::Permissio   N/A                    
+                         nPermission              n                                               
++ Add                    LoansFunctionDeleteLoa   AWS::Lambda::Permissio   N/A                    
+                         nPermission              n                                               
++ Add                    LoansFunctionGetLoanPe   AWS::Lambda::Permissio   N/A                    
+                         rmission                 n                                               
++ Add                    LoansFunctionLogGroup    AWS::Logs::LogGroup      N/A                    
++ Add                    LoansFunctionRole        AWS::IAM::Role           N/A                    
++ Add                    LoansFunctionUpdateLoa   AWS::Lambda::Permissio   N/A                    
+                         nPermission              n                                               
++ Add                    LoansFunction            AWS::Lambda::Function    N/A                    
++ Add                    LoansTable               AWS::DynamoDB::Table     N/A                    
+-------------------------------------------------------------------------------------------------
+
+
+Changeset created successfully. arn:aws:cloudformation:ap-southeast-1:<account-id>:changeSet/samcli-deploy1795698624/e0d482d7-d21d-41cf-90ba-cf8723619270
+
+
+2026-11-26 20:10:30 - Waiting for stack create/update to complete
+
+CloudFormation events from stack operations (refresh every 5.0 seconds)
+-------------------------------------------------------------------------------------------------
+ResourceStatus           ResourceType             LogicalResourceId        ResourceStatusReason   
+-------------------------------------------------------------------------------------------------
+CREATE_IN_PROGRESS       AWS::CloudFormation::S   kitkeeper                User Initiated         
+                         tack                                                                     
+CREATE_IN_PROGRESS       AWS::DynamoDB::Table     LoansTable               -                      
+CREATE_IN_PROGRESS       AWS::DynamoDB::Table     LoansTable               Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::DynamoDB::Table     LoansTable               -                      
+CREATE_IN_PROGRESS       AWS::IAM::Role           LoansFunctionRole        -                      
+CREATE_IN_PROGRESS       AWS::IAM::Role           LoansFunctionRole        Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::IAM::Role           LoansFunctionRole        -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Function    LoansFunction            -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Function    LoansFunction            Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS -     AWS::Lambda::Function    LoansFunction            Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      LoansFunctionLogGroup    -                      
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Api   KitKeeperApi             -                      
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      LoansFunctionLogGroup    Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Api   KitKeeperApi             Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::ApiGatewayV2::Api   KitKeeperApi             -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionDeleteLoa   -                      
+                         n                        nPermission                                     
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionGetLoanPe   -                      
+                         n                        rmission                                        
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionCreateLoa   -                      
+                         n                        nPermission                                     
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionUpdateLoa   -                      
+                         n                        nPermission                                     
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Sta   KitKeeperApiApiGateway   -                      
+                         ge                       DefaultStage                                    
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionUpdateLoa   Resource creation      
+                         n                        nPermission              Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionCreateLoa   Resource creation      
+                         n                        nPermission              Initiated              
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Sta   KitKeeperApiApiGateway   Resource creation      
+                         ge                       DefaultStage             Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionGetLoanPe   Resource creation      
+                         n                        rmission                 Initiated              
+CREATE_COMPLETE          AWS::Lambda::Function    LoansFunction            -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   LoansFunctionDeleteLoa   Resource creation      
+                         n                        nPermission              Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   LoansFunctionUpdateLoa   -                      
+                         n                        nPermission                                     
+CREATE_COMPLETE          AWS::Lambda::Permissio   LoansFunctionCreateLoa   -                      
+                         n                        nPermission                                     
+CREATE_COMPLETE          AWS::ApiGatewayV2::Sta   KitKeeperApiApiGateway   -                      
+                         ge                       DefaultStage                                    
+CREATE_COMPLETE          AWS::Lambda::Permissio   LoansFunctionGetLoanPe   -                      
+                         n                        rmission                                        
+CREATE_COMPLETE          AWS::Lambda::Permissio   LoansFunctionDeleteLoa   -                      
+                         n                        nPermission                                     
+CREATE_IN_PROGRESS -     AWS::Logs::LogGroup      LoansFunctionLogGroup    Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS -     AWS::CloudFormation::S   kitkeeper                Eventual consistency   
+CONFIGURATION_COMPLETE   tack                                              check initiated        
+CREATE_COMPLETE          AWS::Logs::LogGroup      LoansFunctionLogGroup    -                      
+CREATE_COMPLETE          AWS::CloudFormation::S   kitkeeper                -                      
+                         tack                                                                     
+-------------------------------------------------------------------------------------------------
+
+CloudFormation outputs from deployed stack
+-------------------------------------------------------------------------------------------------
+Outputs                                                                                         
+-------------------------------------------------------------------------------------------------
+Key                 TableName                                                                   
+Description         DynamoDB table that stores loans                                            
+Value               KitKeeperLoans                                                              
+
+Key                 ApiEndpoint                                                                 
+Description         Base URL of the HTTP API                                                    
+Value               https://<api-id>.execute-api.ap-southeast-1.amazonaws.com                 
+-------------------------------------------------------------------------------------------------
+
+
+Successfully created/updated stack - kitkeeper in ap-southeast-1
+

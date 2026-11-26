@@ -1,0 +1,37 @@
+# captured 2026-11-26T13:12:56Z, region ap-southeast-1
+$ aws iam list-attached-role-policies / list-role-policies / get-role-policy  (execution role)
+role: kitkeeper-LoansFunctionRole-MAbDr9yYXX8d
+
+--- attached managed policies
+{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "AWSLambdaBasicExecutionRole",
+            "PolicyArn": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        }
+    ]
+}
+
+--- inline policies
+{
+    "PolicyNames": [
+        "LoansFunctionRolePolicy0"
+    ]
+}
+
+--- inline policy document: LoansFunctionRolePolicy0
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem"
+            ],
+            "Resource": "arn:aws:dynamodb:ap-southeast-1:<account-id>:table/KitKeeperLoans",
+            "Effect": "Allow"
+        }
+    ]
+}

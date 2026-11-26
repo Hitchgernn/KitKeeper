@@ -1,0 +1,21 @@
+# captured 2026-11-26T13:13:03Z, region ap-southeast-1
+$ aws dynamodb describe-table --table-name KitKeeperLoans
+{
+    "TableName": "KitKeeperLoans",
+    "TableStatus": "ACTIVE",
+    "KeySchema": [
+        {
+            "AttributeName": "loanId",
+            "KeyType": "HASH"
+        }
+    ],
+    "AttributeDefinitions": [
+        {
+            "AttributeName": "loanId",
+            "AttributeType": "S"
+        }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "SSE": null,
+    "TableArn": "arn:aws:dynamodb:ap-southeast-1:<account-id>:table/KitKeeperLoans"
+}

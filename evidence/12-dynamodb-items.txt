@@ -1,0 +1,35 @@
+# captured 2026-11-26T13:13:38Z, region ap-southeast-1
+$ aws dynamodb scan --table-name KitKeeperLoans   (read-only, run only to capture evidence)
+{
+    "Items": [
+        {
+            "loanDate": {
+                "S": "2026-11-26"
+            },
+            "borrowerName": {
+                "S": "Demo Student"
+            },
+            "loanId": {
+                "S": "0f63a83c-2b10-43bf-acd1-20b8d4630a26"
+            },
+            "dueDate": {
+                "S": "2999-12-31"
+            },
+            "status": {
+                "S": "BORROWED"
+            },
+            "borrowerEmail": {
+                "S": "demo@example.com"
+            },
+            "category": {
+                "S": "Single-board computer"
+            },
+            "equipmentName": {
+                "S": "Raspberry Pi 4 (evidence sample)"
+            }
+        }
+    ],
+    "Count": 1,
+    "ScannedCount": 1,
+    "ConsumedCapacity": null
+}

@@ -1,0 +1,25 @@
+# captured 2026-11-26T13:12:53Z, region ap-southeast-1
+$ aws lambda get-function-configuration --function-name <LoansFunction>
+{
+    "FunctionName": "kitkeeper-LoansFunction-EGVZ6gA1s0PM",
+    "Runtime": "python3.12",
+    "Handler": "handler.lambda_handler",
+    "MemorySize": 128,
+    "Timeout": 10,
+    "Environment": {
+        "Variables": {
+            "TABLE_NAME": "KitKeeperLoans"
+        }
+    },
+    "Role": "arn:aws:iam::<account-id>:role/kitkeeper-LoansFunctionRole-MAbDr9yYXX8d",
+    "Tags": null,
+    "LastUpdateStatus": "Successful"
+}
+{
+    "aws:cloudformation:stack-name": "kitkeeper",
+    "lambda:createdBy": "SAM",
+    "aws:cloudformation:stack-id": "arn:aws:cloudformation:ap-southeast-1:<account-id>:stack/kitkeeper/bdfdfa90-e99a-11f1-a738-0affe994c891",
+    "aws:cloudformation:logical-id": "LoansFunction",
+    "project": "kitkeeper",
+    "env": "dev"
+}

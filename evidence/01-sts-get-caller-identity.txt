@@ -1,0 +1,7 @@
+# captured 2026-11-26T13:12:48Z, region ap-southeast-1
+$ aws sts get-caller-identity
+{
+    "UserId": "AIDA467R6S5672RNDMREY",
+    "Account": "<account-id>",
+    "Arn": "arn:aws:iam::<account-id>:user/kitkeeper-deployer"
+}

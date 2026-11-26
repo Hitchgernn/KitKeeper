@@ -1,0 +1,235 @@
+KitKeeper smoke test, 2026-11-26T13:12:03Z
+
+======== Happy path ========
+### 1. Create a loan
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{"equipmentName":"Arduino Uno kit","borrowerName":"Sari Dewi","borrowerEmail":"sari@example.com","dueDate":"2999-12-31","category":"Microcontroller"}'
+HTTP/2 201 
+date: Thu, 26 Nov 2026 13:12:10 GMT
+content-type: application/json
+content-length: 274
+apigw-requestid: Hcx1sjn8yQ0EPuA=
+
+{"equipmentName": "Arduino Uno kit", "borrowerName": "Sari Dewi", "borrowerEmail": "sari@example.com", "category": "Microcontroller", "loanDate": "2026-11-26", "dueDate": "2999-12-31", "status": "BORROWED", "loanId": "bed9a315-c82d-4492-b72c-4afb1081c694", "overdue": false}
+RESULT: PASS (expected 201, got 201)
+
+### 2. Fetch it
+$ curl -i -X GET "$API_URL/loans/bed9a315-c82d-4492-b72c-4afb1081c694"
+HTTP/2 200 
+date: Thu, 26 Nov 2026 13:12:10 GMT
+content-type: application/json
+content-length: 274
+apigw-requestid: Hcx2xgd-yQ0EPvA=
+
+{"loanDate": "2026-11-26", "borrowerName": "Sari Dewi", "dueDate": "2999-12-31", "borrowerEmail": "sari@example.com", "status": "BORROWED", "loanId": "bed9a315-c82d-4492-b72c-4afb1081c694", "category": "Microcontroller", "equipmentName": "Arduino Uno kit", "overdue": false}
+RESULT: PASS (expected 200, got 200)
+
+### 3. Extend the due date
+$ curl -i -X PUT "$API_URL/loans/bed9a315-c82d-4492-b72c-4afb1081c694" -H 'Content-Type: application/json' -d '{"dueDate":"3000-01-15"}'
+HTTP/2 200 
+date: Thu, 26 Nov 2026 13:12:11 GMT
+content-type: application/json
+content-length: 274
+apigw-requestid: Hcx2zgeeyQ0EPvA=
+
+{"status": "BORROWED", "borrowerName": "Sari Dewi", "equipmentName": "Arduino Uno kit", "category": "Microcontroller", "loanDate": "2026-11-26", "loanId": "bed9a315-c82d-4492-b72c-4afb1081c694", "borrowerEmail": "sari@example.com", "dueDate": "3000-01-15", "overdue": false}
+RESULT: PASS (expected 200, got 200)
+
+### 4. Mark it returned (returnedAt defaults to today)
+$ curl -i -X PUT "$API_URL/loans/bed9a315-c82d-4492-b72c-4afb1081c694" -H 'Content-Type: application/json' -d '{"status":"RETURNED"}'
+HTTP/2 200 
+date: Thu, 26 Nov 2026 13:12:11 GMT
+content-type: application/json
+content-length: 302
+apigw-requestid: Hcx21hYiSQ0EPaQ=
+
+{"equipmentName": "Arduino Uno kit", "loanId": "bed9a315-c82d-4492-b72c-4afb1081c694", "returnedAt": "2026-11-26", "borrowerName": "Sari Dewi", "category": "Microcontroller", "borrowerEmail": "sari@example.com", "dueDate": "3000-01-15", "loanDate": "2026-11-26", "status": "RETURNED", "overdue": false}
+RESULT: PASS (expected 200, got 200)
+
+### 5. Fetch again, status RETURNED
+$ curl -i -X GET "$API_URL/loans/bed9a315-c82d-4492-b72c-4afb1081c694"
+HTTP/2 200 
+date: Thu, 26 Nov 2026 13:12:11 GMT
+content-type: application/json
+content-length: 302
+apigw-requestid: Hcx22j4zyQ0EPuA=
+
+{"borrowerEmail": "sari@example.com", "borrowerName": "Sari Dewi", "category": "Microcontroller", "dueDate": "3000-01-15", "equipmentName": "Arduino Uno kit", "loanDate": "2026-11-26", "loanId": "bed9a315-c82d-4492-b72c-4afb1081c694", "returnedAt": "2026-11-26", "status": "RETURNED", "overdue": false}
+RESULT: PASS (expected 200, got 200)
+
+### 6. Delete it
+$ curl -i -X DELETE "$API_URL/loans/bed9a315-c82d-4492-b72c-4afb1081c694"
+HTTP/2 204 
+date: Thu, 26 Nov 2026 13:12:11 GMT
+apigw-requestid: Hcx24jyaSQ0EPjw=
+
+RESULT: PASS (expected 204, got 204)
+
+### 7. Fetch the deleted loan
+$ curl -i -X GET "$API_URL/loans/bed9a315-c82d-4492-b72c-4afb1081c694"
+HTTP/2 404 
+date: Thu, 26 Nov 2026 13:12:11 GMT
+content-type: application/json
+content-length: 27
+apigw-requestid: Hcx26iFISQ0EQbQ=
+
+{"error": "loan not found"}
+RESULT: PASS (expected 404, got 404)
+
+======== Derived overdue flag ========
+### 8. Create a loan that is already past due
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{"equipmentName":"Multimeter","borrowerName":"Budi","borrowerEmail":"budi@example.com","loanDate":"2020-01-01","dueDate":"2020-01-02"}'
+HTTP/2 201 
+date: Thu, 26 Nov 2026 13:12:11 GMT
+content-type: application/json
+content-length: 232
+apigw-requestid: Hcx28hnzSQ0EPwQ=
+
+{"equipmentName": "Multimeter", "borrowerName": "Budi", "borrowerEmail": "budi@example.com", "loanDate": "2020-01-01", "dueDate": "2020-01-02", "status": "BORROWED", "loanId": "cb792fcd-4bc9-4203-98ae-6dea211a3adb", "overdue": true}
+RESULT: PASS (expected 201, got 201)
+
+### 9. Fetch it, overdue is true (derived, not stored)
+$ curl -i -X GET "$API_URL/loans/cb792fcd-4bc9-4203-98ae-6dea211a3adb"
+HTTP/2 200 
+date: Thu, 26 Nov 2026 13:12:12 GMT
+content-type: application/json
+content-length: 232
+apigw-requestid: Hcx2-hocyQ0EPwQ=
+
+{"loanDate": "2020-01-01", "borrowerName": "Budi", "dueDate": "2020-01-02", "borrowerEmail": "budi@example.com", "status": "BORROWED", "loanId": "cb792fcd-4bc9-4203-98ae-6dea211a3adb", "equipmentName": "Multimeter", "overdue": true}
+RESULT: PASS (expected 200, got 200)
+
+### 10. Clean up
+$ curl -i -X DELETE "$API_URL/loans/cb792fcd-4bc9-4203-98ae-6dea211a3adb"
+HTTP/2 204 
+date: Thu, 26 Nov 2026 13:12:12 GMT
+apigw-requestid: Hcx2_jjbSQ0EPcA=
+
+RESULT: PASS (expected 204, got 204)
+
+======== Negative tests ========
+### 11. GET unknown id
+$ curl -i -X GET "$API_URL/loans/does-not-exist"
+HTTP/2 404 
+date: Thu, 26 Nov 2026 13:12:12 GMT
+content-type: application/json
+content-length: 27
+apigw-requestid: Hcx3BjHSyQ0EPbg=
+
+{"error": "loan not found"}
+RESULT: PASS (expected 404, got 404)
+
+### 12. POST with no fields
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{}'
+HTTP/2 400 
+date: Thu, 26 Nov 2026 13:12:12 GMT
+content-type: application/json
+content-length: 112
+apigw-requestid: Hcx3DgrfSQ0EPQA=
+
+{"error": "equipmentName is required; borrowerName is required; borrowerEmail is required; dueDate is required"}
+RESULT: PASS (expected 400, got 400)
+
+### 13. POST with a bad email
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{"equipmentName":"x","borrowerName":"y","borrowerEmail":"nope","dueDate":"2999-12-31"}'
+HTTP/2 400 
+date: Thu, 26 Nov 2026 13:12:12 GMT
+content-type: application/json
+content-length: 55
+apigw-requestid: Hcx3Fhp5yQ0EPwQ=
+
+{"error": "borrowerEmail is not a valid email address"}
+RESULT: PASS (expected 400, got 400)
+
+### 14. POST with dueDate before loanDate
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{"equipmentName":"x","borrowerName":"y","borrowerEmail":"a@b.co","loanDate":"2026-12-10","dueDate":"2026-12-09"}'
+HTTP/2 400 
+date: Thu, 26 Nov 2026 13:12:13 GMT
+content-type: application/json
+content-length: 48
+apigw-requestid: Hcx3HjlOSQ0EPcA=
+
+{"error": "dueDate must not be before loanDate"}
+RESULT: PASS (expected 400, got 400)
+
+### 15. POST with invalid JSON
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{bad'
+HTTP/2 400 
+date: Thu, 26 Nov 2026 13:12:13 GMT
+content-type: application/json
+content-length: 44
+apigw-requestid: Hcx3JikKSQ0EPIw=
+
+{"error": "request body must be valid JSON"}
+RESULT: PASS (expected 400, got 400)
+
+### 16. PUT unknown id (nothing is created)
+$ curl -i -X PUT "$API_URL/loans/does-not-exist" -H 'Content-Type: application/json' -d '{"status":"RETURNED"}'
+HTTP/2 404 
+date: Thu, 26 Nov 2026 13:12:13 GMT
+content-type: application/json
+content-length: 27
+apigw-requestid: Hcx3Lie5yQ0EPEQ=
+
+{"error": "loan not found"}
+RESULT: PASS (expected 404, got 404)
+
+### 17. DELETE unknown id
+$ curl -i -X DELETE "$API_URL/loans/does-not-exist"
+HTTP/2 404 
+date: Thu, 26 Nov 2026 13:12:13 GMT
+content-type: application/json
+content-length: 27
+apigw-requestid: Hcx3Nj90SQ0EPuA=
+
+{"error": "loan not found"}
+RESULT: PASS (expected 404, got 404)
+
+### 18. Route that does not exist (rejected by API Gateway)
+$ curl -i -X GET "$API_URL/nothing"
+HTTP/2 404 
+date: Thu, 26 Nov 2026 13:12:13 GMT
+content-type: application/json
+content-length: 23
+apigw-requestid: Hcx3PiTESQ0EPvg=
+
+{"message":"Not Found"}
+RESULT: PASS (expected 404, got 404)
+
+### 19. Create a loan to test that loanId cannot be changed
+$ curl -i -X POST "$API_URL/loans" -H 'Content-Type: application/json' -d '{"equipmentName":"Laptop","borrowerName":"Ani","borrowerEmail":"ani@example.com","dueDate":"2999-12-31"}'
+HTTP/2 201 
+date: Thu, 26 Nov 2026 13:12:14 GMT
+content-type: application/json
+content-length: 227
+apigw-requestid: Hcx3RilsSQ0EPIw=
+
+{"equipmentName": "Laptop", "borrowerName": "Ani", "borrowerEmail": "ani@example.com", "loanDate": "2026-11-26", "dueDate": "2999-12-31", "status": "BORROWED", "loanId": "7aec207f-698a-4b8d-9722-3800ed7292d1", "overdue": false}
+RESULT: PASS (expected 201, got 201)
+
+### 20. PUT with only loanId is rejected
+$ curl -i -X PUT "$API_URL/loans/7aec207f-698a-4b8d-9722-3800ed7292d1" -H 'Content-Type: application/json' -d '{"loanId":"hacked"}'
+HTTP/2 400 
+date: Thu, 26 Nov 2026 13:12:14 GMT
+content-type: application/json
+content-length: 66
+apigw-requestid: Hcx3TiT0yQ0EPvg=
+
+{"error": "nothing to update: send status, returnedAt or dueDate"}
+RESULT: PASS (expected 400, got 400)
+
+### 21. Clean up
+$ curl -i -X DELETE "$API_URL/loans/7aec207f-698a-4b8d-9722-3800ed7292d1"
+HTTP/2 204 
+date: Thu, 26 Nov 2026 13:12:14 GMT
+apigw-requestid: Hcx3Uj4tSQ0EPjw=
+
+RESULT: PASS (expected 204, got 204)
+
+======== Throttle check: 100 requests, 20 in parallel ========
+$ seq 1 100 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' "$API_URL/loans/throttle-test" | sort | uniq -c
+     29 404
+     24 429
+     47 503
+(404 = reached the function, 429 = rejected by API Gateway throttling)
+
+======== Summary: 21 passed, 0 failed ========

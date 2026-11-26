@@ -1,0 +1,32 @@
+# captured 2026-11-26T13:13:06Z, region ap-southeast-1
+$ aws apigatewayv2 get-routes / get-stage
+--- routes
+----------------------------------------------------
+|                     GetRoutes                    |
++-------------------------+------------------------+
+|        RouteKey         |        Target          |
++-------------------------+------------------------+
+|  POST /loans            |  integrations/7kjeah5  |
+|  DELETE /loans/{loanId} |  integrations/x960rzg  |
+|  PUT /loans/{loanId}    |  integrations/7379rsc  |
+|  GET /loans/{loanId}    |  integrations/qj265ej  |
++-------------------------+------------------------+
+
+--- stage $default (throttling)
+{
+    "StageName": "$default",
+    "DefaultRouteSettings": {
+        "DetailedMetricsEnabled": false,
+        "ThrottlingBurstLimit": 20,
+        "ThrottlingRateLimit": 10.0
+    },
+    "AutoDeploy": true,
+    "Tags": {
+        "aws:cloudformation:stack-name": "kitkeeper",
+        "aws:cloudformation:logical-id": "KitKeeperApiApiGatewayDefaultStage",
+        "project": "kitkeeper",
+        "aws:cloudformation:stack-id": "arn:aws:cloudformation:ap-southeast-1:<account-id>:stack/kitkeeper/bdfdfa90-e99a-11f1-a738-0affe994c891",
+        "env": "dev",
+        "httpapi:createdBy": "SAM"
+    }
+}

@@ -1,0 +1,9 @@
+# captured 2026-11-26T13:13:37Z, region ap-southeast-1
+$ curl -i -X POST "$API_URL/loans" ...   (sample loan kept in the table for the console screenshot)
+HTTP/2 201 
+date: Thu, 26 Nov 2026 13:13:38 GMT
+content-type: application/json
+content-length: 300
+apigw-requestid: HcyEYgTuyQ0EM8g=
+
+{"equipmentName": "Raspberry Pi 4 (evidence sample)", "borrowerName": "Demo Student", "borrowerEmail": "demo@example.com", "category": "Single-board computer", "loanDate": "2026-11-26", "dueDate": "2999-12-31", "status": "BORROWED", "loanId": "0f63a83c-2b10-43bf-acd1-20b8d4630a26", "overdue": false}

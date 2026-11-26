@@ -99,3 +99,77 @@ def test_get_returned_loan_is_not_overdue(table):
 def test_get_without_path_parameter_is_400(table):
     status, _ = call("GET /loans/{loanId}")
     assert status == 400
+
+
+# --- PUT /loans/{loanId} ----------------------------------------------------
+
+def make_loan(**overrides):
+    _, body = call("POST /loans", body={**VALID_LOAN, **overrides})
+    return body["loanId"]
+
+
+def test_put_mark_returned_sets_returned_at_to_today(table):
+    from datetime import date
+    loan_id = make_loan()
+    status, body = call("PUT /loans/{loanId}", loan_id=loan_id, body={"status": "RETURNED"})
+    assert status == 200
+    assert body["status"] == "RETURNED"
+    assert body["returnedAt"] == date.today().isoformat()
+    assert body["overdue"] is False
+    assert table.get_item(Key={"loanId": loan_id})["Item"]["status"] == "RETURNED"
+
+
+def test_put_mark_returned_with_explicit_date(table):
+    loan_id = make_loan()
+    _, body = call("PUT /loans/{loanId}", loan_id=loan_id,
+                   body={"status": "RETURNED", "returnedAt": "2026-12-08"})
+    assert body["returnedAt"] == "2026-12-08"
+
+
+def test_put_extends_due_date(table):
+    loan_id = make_loan()
+    status, body = call("PUT /loans/{loanId}", loan_id=loan_id, body={"dueDate": "3000-01-15"})
+    assert status == 200 and body["dueDate"] == "3000-01-15"
+    assert body["status"] == "BORROWED"
+
+
+def test_put_reopen_clears_returned_at(table):
+    loan_id = make_loan()
+    call("PUT /loans/{loanId}", loan_id=loan_id, body={"status": "RETURNED"})
+    _, body = call("PUT /loans/{loanId}", loan_id=loan_id, body={"status": "BORROWED"})
+    assert body["status"] == "BORROWED" and "returnedAt" not in body
+
+
+def test_put_unknown_id_is_404_and_creates_nothing(table):
+    status, body = call("PUT /loans/{loanId}", loan_id="ghost", body={"status": "RETURNED"})
+    assert status == 404 and body == {"error": "loan not found"}
+    assert table.scan()["Count"] == 0
+
+
+def test_put_unknown_id_with_due_date_is_still_404(table):
+    status, _ = call("PUT /loans/{loanId}", loan_id="ghost", body={"dueDate": "3000-01-15"})
+    assert status == 404
+
+
+def test_put_due_date_before_loan_date_is_400_and_unchanged(table):
+    loan_id = make_loan(loanDate="2026-12-10", dueDate="2026-12-20")
+    status, body = call("PUT /loans/{loanId}", loan_id=loan_id, body={"dueDate": "2026-12-01"})
+    assert status == 400 and "before loanDate" in body["error"]
+    assert table.get_item(Key={"loanId": loan_id})["Item"]["dueDate"] == "2026-12-20"
+
+
+def test_put_cannot_change_loan_id_or_other_fields(table):
+    loan_id = make_loan()
+    status, _ = call("PUT /loans/{loanId}", loan_id=loan_id, body={"loanId": "x", "borrowerEmail": "x@y.z"})
+    assert status == 400
+    status, body = call("PUT /loans/{loanId}", loan_id=loan_id,
+                        body={"loanId": "x", "borrowerName": "Hacker", "dueDate": "3000-01-15"})
+    assert status == 200
+    assert body["loanId"] == loan_id and body["borrowerName"] == "Sari Dewi"
+
+
+def test_put_bad_input_is_400(table):
+    loan_id = make_loan()
+    assert call("PUT /loans/{loanId}", loan_id=loan_id, body={"status": "LOST"})[0] == 400
+    assert call("PUT /loans/{loanId}", loan_id=loan_id, raw_body="{bad")[0] == 400
+    assert call("PUT /loans/{loanId}", loan_id=loan_id)[0] == 400

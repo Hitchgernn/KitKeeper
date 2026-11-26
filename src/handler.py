@@ -10,7 +10,9 @@ import os
 import uuid
 from decimal import Decimal
 
-from validation import is_overdue, validate_create
+from botocore.exceptions import ClientError  # included in the Lambda Python runtime
+
+from validation import is_overdue, validate_create, validate_update
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -100,6 +102,62 @@ def get_loan(event):
     return response(200, present(item))
 
 
+def update_loan(event):
+    """Mark a loan returned or extend its due date. Only whitelisted fields can change."""
+    loan_id = loan_id_from(event)
+    if not loan_id:
+        return error(400, "loanId is required")
+    payload, problem = parse_body(event)
+    if problem:
+        return error(400, problem)
+    changes, errors = validate_update(payload)
+    if errors:
+        return error(400, "; ".join(errors))
+
+    names, values = {}, {}
+    set_parts, remove_parts = [], []
+    for i, (field, value) in enumerate(changes["set"].items()):
+        names[f"#s{i}"] = field
+        values[f":s{i}"] = value
+        set_parts.append(f"#s{i} = :s{i}")
+    for j, field in enumerate(changes["remove"]):
+        names[f"#r{j}"] = field
+        remove_parts.append(f"#r{j}")
+    expression = ""
+    if set_parts:
+        expression += "SET " + ", ".join(set_parts)
+    if remove_parts:
+        expression += (" " if expression else "") + "REMOVE " + ", ".join(remove_parts)
+
+    # The condition stops PUT from creating a record when the id does not exist.
+    condition = "attribute_exists(loanId)"
+    if "dueDate" in changes["set"]:
+        names["#loanDate"] = "loanDate"
+        values[":dueCheck"] = changes["set"]["dueDate"]
+        condition += " AND #loanDate <= :dueCheck"
+
+    table = get_table()
+    kwargs = {
+        "Key": {"loanId": loan_id},
+        "UpdateExpression": expression,
+        "ConditionExpression": condition,
+        "ExpressionAttributeNames": names,
+        "ReturnValues": "ALL_NEW",
+    }
+    if values:
+        kwargs["ExpressionAttributeValues"] = values
+    try:
+        result = table.update_item(**kwargs)
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
+            raise
+        # Either the loan does not exist (404) or the new dueDate is before loanDate (400).
+        if table.get_item(Key={"loanId": loan_id}).get("Item") is None:
+            return error(404, "loan not found")
+        return error(400, "dueDate must not be before loanDate")
+    return response(200, present(result["Attributes"]))
+
+
 def not_implemented(event):
     return error(501, "not implemented yet")
 
@@ -108,7 +166,7 @@ def not_implemented(event):
 ROUTES = {
     "POST /loans": create_loan,
     "GET /loans/{loanId}": get_loan,
-    "PUT /loans/{loanId}": not_implemented,
+    "PUT /loans/{loanId}": update_loan,
     "DELETE /loans/{loanId}": not_implemented,
 }
 

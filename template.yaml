@@ -40,6 +40,41 @@ Resources:
         - Key: env
           Value: dev
 
+  LoansFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Description: Handles the four KitKeeper loan routes
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref LoansTable
+      Events:
+        CreateLoan:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KitKeeperApi
+            Method: POST
+            Path: /loans
+        GetLoan:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KitKeeperApi
+            Method: GET
+            Path: /loans/{loanId}
+        UpdateLoan:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KitKeeperApi
+            Method: PUT
+            Path: /loans/{loanId}
+        DeleteLoan:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KitKeeperApi
+            Method: DELETE
+            Path: /loans/{loanId}
+
 Outputs:
   TableName:
     Description: DynamoDB table that stores loans

@@ -77,7 +77,9 @@ def validate_create(payload, today=None):
             errors.append("loanDate must be a date in YYYY-MM-DD format")
     due_raw = payload.get("dueDate")
     due_date = None
-    if due_raw is not None:
+    if due_raw is None:
+        errors.append("dueDate is required")
+    else:
         due_date = parse_date(due_raw)
         if due_date is None:
             errors.append("dueDate must be a date in YYYY-MM-DD format")

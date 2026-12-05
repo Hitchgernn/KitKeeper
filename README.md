@@ -27,6 +27,18 @@ derived when read and never stored.
 5. Logs go to CloudWatch Logs, kept for 7 days.
 6. A JSON response returns to the client.
 
+### AWS services used
+
+| Service | Role in KitKeeper |
+|---|---|
+| API Gateway (HTTP API) | Public HTTPS entry point, four routes, throttling, CORS for the demo page |
+| Lambda | One Python 3.12 function that handles all routes |
+| DynamoDB | Table `KitKeeperLoans`, on-demand billing, encrypted at rest |
+| IAM | Function execution role with four DynamoDB actions on one table |
+| CloudWatch Logs | Function logs, 7-day retention |
+| CloudFormation (via SAM) | Creates and deletes the whole stack from `template.yaml` |
+| S3 | Holds the packaged function code during `sam deploy` (created by SAM) |
+
 There is no VPC and no NAT gateway. The execution role allows only `dynamodb:GetItem`, `PutItem`, `UpdateItem` and `DeleteItem`
 on the single `KitKeeperLoans` table, plus CloudWatch Logs writes. No wildcards.
 
@@ -63,6 +75,9 @@ Responses are JSON. Errors use `{"error": "message"}`.
 - [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html)
 - Python 3.12 or newer for local tests
 
+The function itself has no third-party dependencies. It uses only `boto3`, which the Lambda Python 3.12 runtime provides.
+`requirements-dev.txt` lists the test and lint tools (pytest, moto, cfn-lint) and is not deployed.
+
 Check who you are before deploying:
 ```bash
 aws sts get-caller-identity
@@ -95,6 +110,19 @@ extension, see below). `samconfig.toml` is git-ignored because it holds bucket n
 
 See [`tests/curl.md`](tests/curl.md) for the curl commands, including negative tests.
 
+## Demo page
+
+`demo/index.html` is a small browser page that creates, extends, returns and deletes loans against the deployed API.
+The template allows CORS only from `http://localhost:8000` and `http://127.0.0.1:8000`.
+
+```bash
+cd demo
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000`, paste the `ApiEndpoint` stack output and click Save. The endpoint is kept in the browser's
+local storage and is not part of the repository.
+
 ## Teardown
 
 ```bash
@@ -125,6 +153,7 @@ src/handler.py        Lambda entry point and routing
 src/validation.py     pure validation helpers
 tests/                pytest unit tests, curl commands and a deployed smoke test
 docs/                 design brief (docx), architecture diagram, script that rebuilds the brief
+demo/                 browser demo page (static, calls the deployed API)
 assets/logo/          logo kit and usage guidelines
 evidence/             screenshots and command output from the deployed stack, with a caption index
 ```

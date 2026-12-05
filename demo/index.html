@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KitKeeper Demo</title>
+<style>
+  :root {
+    --ink: #1F2622;
+    --amber: #E0731A;
+    --amber-dark: #B85A0E;
+    --paper: #F6F3EC;
+    --card: #FFFFFF;
+    --line: #D9D4C7;
+    --muted: #5E665F;
+    --ok: #2F6B3F;
+    --bad: #A3301F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { background: var(--ink); color: var(--paper); padding: 20px 16px; }
+  header .in, main { max-width: 960px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .02em; }
+  header h1 span { color: var(--amber); }
+  header p { margin: 4px 0 0; color: #C9C5B8; font-size: .9rem; }
+  main { padding: 20px 16px 48px; display: grid; gap: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 9px 10px; font: inherit; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; padding: 9px 14px;
+    border-radius: 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink);
+  }
+  button.primary { background: var(--amber); border-color: var(--amber); color: #1a1208; }
+  button.primary:hover { background: var(--amber-dark); border-color: var(--amber-dark); color: #fff; }
+  button.danger { border-color: var(--bad); color: var(--bad); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .loans { display: grid; gap: 12px; }
+  .loan { border: 1px solid var(--line); border-left: 5px solid var(--amber); border-radius: 8px; padding: 14px; }
+  .loan.returned { border-left-color: var(--ok); }
+  .loan.overdue { border-left-color: var(--bad); }
+  .loan h3 { margin: 0 0 2px; font-size: 1.05rem; }
+  .meta { color: var(--muted); font-size: .88rem; word-break: break-all; }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; border: 1px solid; }
+  .badge.borrowed { color: var(--amber-dark); border-color: var(--amber-dark); }
+  .badge.returned { color: var(--ok); border-color: var(--ok); }
+  .badge.overdue { color: #fff; background: var(--bad); border-color: var(--bad); }
+  .actions { margin-top: 10px; }
+  .actions input { width: auto; }
+  .empty { color: var(--muted); }
+  #log { font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; background: var(--ink); color: #E8E4D8; border-radius: 8px; padding: 12px; max-height: 220px; overflow: auto; }
+  #log .s2 { color: #8FD19E; } #log .s4 { color: #F2B27A; } #log .s5 { color: #F28B7A; }
+  .note { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>Kit<span>Keeper</span></h1>
+    <p>Equipment loan tracker. Demo page for the serverless API (API Gateway, Lambda, DynamoDB).</p>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="h-api">
+    <h2 id="h-api">API endpoint</h2>
+    <div class="row">
+      <div style="flex:1; min-width:260px">
+        <label for="api">ApiEndpoint from <code>sam deploy</code></label>
+        <input id="api" placeholder="https://abc123.execute-api.ap-southeast-1.amazonaws.com" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="save-api" type="button">Save</button>
+    </div>
+    <p class="note">Stored only in this browser. The list below shows loans created from this page, looked up by id with <code>GET /loans/{loanId}</code>.</p>
+  </section>
+
+  <section aria-labelledby="h-new">
+    <h2 id="h-new">New loan <small style="font-weight:400;color:var(--muted)">POST /loans</small></h2>
+    <form id="new" class="grid">
+      <div><label for="equipmentName">Equipment</label><input id="equipmentName" required placeholder="Arduino Uno kit"></div>
+      <div><label for="category">Category (optional)</label><input id="category" placeholder="Microcontroller"></div>
+      <div><label for="borrowerName">Borrower</label><input id="borrowerName" required placeholder="Sari Dewi"></div>
+      <div><label for="borrowerEmail">Borrower email</label><input id="borrowerEmail" type="email" required placeholder="sari@example.com"></div>
+      <div><label for="dueDate">Due date</label><input id="dueDate" type="date" required></div>
+      <div class="row"><button class="primary" type="submit">Create loan</button></div>
+    </form>
+    <p class="note">Leave the email or a field wrong on purpose to show the 400 validation errors in the log below.</p>
+  </section>
+
+  <section aria-labelledby="h-loans">
+    <h2 id="h-loans">Loans from this page</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button id="refresh" type="button">Refresh all</button>
+      <button id="lookup-btn" type="button">Look up id</button>
+      <div style="flex:1; min-width:220px"><label for="lookup" class="sr" style="position:absolute;left:-9999px">Loan id</label><input id="lookup" placeholder="paste a loanId" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div id="loans" class="loans" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="h-log">
+    <h2 id="h-log">Request log</h2>
+    <div id="log" role="log" aria-live="polite"><div>No requests yet.</div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const KEY_API = "kitkeeper.api";
+const KEY_IDS = "kitkeeper.ids";
+const $ = (id) => document.getElementById(id);
+
+function store(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(value)); } catch (e) { return null; } }
+function baseUrl() { return ($("api").value || "").trim().replace(/\/+$/, ""); }
+function ids() { return store(KEY_IDS) || []; }
+function setIds(list) { store(KEY_IDS, list); }
+
+function log(method, path, status, text) {
+  const box = $("log");
+  if (box.firstChild && box.firstChild.textContent === "No requests yet.") box.textContent = "";
+  const line = document.createElement("div");
+  const cls = status >= 500 || status === 0 ? "s5" : status >= 400 ? "s4" : "s2";
+  const t = new Date().toLocaleTimeString();
+  const s = document.createElement("span"); s.className = cls; s.textContent = status || "ERR";
+  line.append(t + "  " + method + " " + path + "  ", s, text ? "  " + text : "");
+  box.prepend(line);
+}
+
+async function api(method, path, body) {
+  const base = baseUrl();
+  if (!base) { alert("Paste the ApiEndpoint first."); throw new Error("no endpoint"); }
+  let res;
+  try {
+    res = await fetch(base + path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (e) {
+    log(method, path, 0, "network or CORS error. Is the page on http://localhost:8000 and the stack redeployed with CORS?");
+    throw e;
+  }
+  const raw = await res.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = raw; }
+  const msg = data && data.error ? (Array.isArray(data.error) ? data.error.join("; ") : String(data.error)) : "";
+  log(method, path, res.status, msg);
+  return { status: res.status, data };
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function card(loan) {
+  const returned = loan.status === "RETURNED";
+  const c = el("div", "loan" + (returned ? " returned" : loan.overdue ? " overdue" : ""));
+  const h = el("h3", null, loan.equipmentName);
+  const b = el("span", "badge " + (returned ? "returned" : "borrowed"), returned ? "RETURNED" : "BORROWED");
+  h.append(b);
+  if (!returned && loan.overdue) h.append(el("span", "badge overdue", "OVERDUE"));
+  c.append(h);
+  c.append(el("div", null, loan.borrowerName + " (" + loan.borrowerEmail + ")" + (loan.category ? "  |  " + loan.category : "")));
+  c.append(el("div", "meta", "Loaned " + loan.loanDate + "  |  Due " + loan.dueDate + (loan.returnedAt ? "  |  Returned " + loan.returnedAt : "")));
+  c.append(el("div", "meta", "id " + loan.loanId));
+
+  const act = el("div", "row actions");
+  if (!returned) {
+    const due = el("input"); due.type = "date"; due.value = loan.dueDate; due.setAttribute("aria-label", "New due date");
+    const ext = el("button", null, "Extend due date");
+    ext.onclick = () => run(ext, async () => { await api("PUT", "/loans/" + loan.loanId, { dueDate: due.value }); await refreshOne(loan.loanId); });
+    const ret = el("button", "primary", "Mark returned");
+    ret.onclick = () => run(ret, async () => { await api("PUT", "/loans/" + loan.loanId, { status: "RETURNED" }); await refreshOne(loan.loanId); });
+    act.append(due, ext, ret);
+  }
+  const del = el("button", "danger", "Delete");
+  del.onclick = () => run(del, async () => {
+    const r = await api("DELETE", "/loans/" + loan.loanId);
+    if (r.status === 204 || r.status === 404) { setIds(ids().filter((x) => x !== loan.loanId)); render(); }
+  });
+  act.append(del);
+  c.append(act);
+  return c;
+}
+
+const cache = new Map();
+function render() {
+  const box = $("loans"); box.textContent = "";
+  const list = ids();
+  if (!list.length) { box.append(el("p", "empty", "No loans yet. Create one above.")); return; }
+  list.forEach((id) => { if (cache.has(id)) box.append(card(cache.get(id))); });
+}
+
+async function refreshOne(id) {
+  const r = await api("GET", "/loans/" + id);
+  if (r.status === 200) cache.set(id, r.data);
+  else if (r.status === 404) { cache.delete(id); setIds(ids().filter((x) => x !== id)); }
+  render();
+}
+
+async function run(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { /* already logged */ } finally { btn.disabled = false; }
+}
+
+$("save-api").onclick = () => { store(KEY_API, baseUrl()); log("-", "endpoint saved", 200, baseUrl()); };
+$("refresh").onclick = (ev) => run(ev.target, async () => { for (const id of ids().slice()) await refreshOne(id); });
+$("lookup-btn").onclick = (ev) => run(ev.target, async () => {
+  const id = $("lookup").value.trim(); if (!id) return;
+  const r = await api("GET", "/loans/" + encodeURIComponent(id));
+  if (r.status === 200) { cache.set(id, r.data); if (!ids().includes(id)) setIds([id, ...ids()]); render(); }
+});
+
+$("new").onsubmit = (ev) => {
+  ev.preventDefault();
+  const body = {};
+  for (const f of ["equipmentName", "category", "borrowerName", "borrowerEmail", "dueDate"]) { const v = $(f).value.trim(); if (v) body[f] = v; }
+  run(ev.submitter, async () => {
+    const r = await api("POST", "/loans", body);
+    if (r.status === 201 && r.data && r.data.loanId) {
+      cache.set(r.data.loanId, r.data);
+      setIds([r.data.loanId, ...ids()]);
+      render();
+      $("new").reset(); setDefaultDue();
+    }
+  });
+};
+
+function setDefaultDue() { const d = new Date(); d.setDate(d.getDate() + 14); $("dueDate").value = d.toISOString().slice(0, 10); }
+
+(function init() {
+  const saved = store(KEY_API); if (saved) $("api").value = saved;
+  setDefaultDue();
+  render();
+  if (baseUrl()) ids().slice().forEach((id) => refreshOne(id).catch(() => {}));
+})();
+</script>
+</body>
+</html>

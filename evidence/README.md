@@ -9,8 +9,8 @@ The Track C checks from the brief map to the files like this:
 |---|---|
 | API route | `shot-02`, `shot-03`, `shot-04`, `04-curl-tests.txt`, `08-api-gateway.txt` |
 | Function test | `04-curl-tests.txt`, `05-lambda-config.txt`, `10-cloudwatch-log-stream.txt` |
-| Data persistence | `13-persistence-test.txt`, `11-sample-loan-created.txt`, `12-dynamodb-items.txt` |
-| Security tests | `14-security-tests.txt`, `shot-05`, `06-iam-role-policy.txt` |
+| Data persistence | `shot-07`, `13-persistence-test.txt`, `11-sample-loan-created.txt`, `12-dynamodb-items.txt` |
+| Security tests | `shot-08`, `shot-09`, `shot-10`, `14-security-tests.txt`, `shot-05`, `06-iam-role-policy.txt` |
 | Storage permissions | `shot-05`, `06-iam-role-policy.txt`, `07-dynamodb-table.txt`, `shot-06`, `12-dynamodb-items.txt` |
 
 ## Screenshots (real terminal captures)
@@ -23,6 +23,10 @@ The Track C checks from the brief map to the files like this:
 | `shot-04-get-404.png` | `GET` of an unknown id returns `HTTP/2 404` and `{"error": "loan not found"}` |
 | `shot-05-iam-policy.png` | The function's inline IAM policy: exactly four DynamoDB actions on the single `KitKeeperLoans` table ARN, no wildcards |
 | `shot-06-dynamodb-count.png` | `aws dynamodb scan --query Count` shows the written items are in the table |
+| `shot-07-dynamodb-item.png` | AWS Console, DynamoDB, `KitKeeperLoans`, Explore items: the sample loan created on 2026-11-26 is still stored on 10 December (persistence). Account name and id are masked |
+| `shot-08-iam-policy-json.png` | AWS Console, IAM: the function's inline policy JSON, four DynamoDB actions on the single table ARN, no wildcards. Account id masked |
+| `shot-09-iam-role-summary.png` | AWS Console, IAM: the function's execution role with its two policies (basic logging and the inline DynamoDB policy). Account id masked |
+| `shot-10-security-tests.png` | Terminal: malformed JSON gives `400`, a request from an unlisted origin gets no CORS header, and `GET /loans` (no such route) gives `404` |
 
 ## Command output (saved text)
 

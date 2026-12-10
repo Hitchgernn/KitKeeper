@@ -20,11 +20,12 @@ Resources:
         ThrottlingRateLimit: 10
         ThrottlingBurstLimit: 20
       # Lets the local demo page (demo/index.html served on port 8000) call the API from a browser.
-      # Only these two local origins are allowed, not "*".
+      # Only these origins are allowed, not "*": two local ones and the Amplify-hosted copy of the demo page.
       CorsConfiguration:
         AllowOrigins:
           - http://localhost:8000
           - http://127.0.0.1:8000
+          - https://main.d1eiwl615cajkc.amplifyapp.com
         AllowMethods:
           - GET
           - POST

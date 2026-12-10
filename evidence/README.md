@@ -9,6 +9,7 @@ The Track C checks from the brief map to the files like this:
 |---|---|
 | API route | `shot-02`, `shot-03`, `shot-04`, `04-curl-tests.txt`, `08-api-gateway.txt` |
 | Function test | `04-curl-tests.txt`, `05-lambda-config.txt`, `10-cloudwatch-log-stream.txt` |
+| Failure and recovery | `shot-11`, `shot-12`, `shot-13`, `shot-14` |
 | Data persistence | `shot-07`, `13-persistence-test.txt`, `11-sample-loan-created.txt`, `12-dynamodb-items.txt` |
 | Security tests | `shot-08`, `shot-09`, `shot-10`, `14-security-tests.txt`, `shot-05`, `06-iam-role-policy.txt` |
 | Storage permissions | `shot-05`, `06-iam-role-policy.txt`, `07-dynamodb-table.txt`, `shot-06`, `12-dynamodb-items.txt` |
@@ -27,6 +28,10 @@ The Track C checks from the brief map to the files like this:
 | `shot-08-iam-policy-json.png` | AWS Console, IAM: the function's inline policy JSON, four DynamoDB actions on the single table ARN, no wildcards. Account id masked |
 | `shot-09-iam-role-summary.png` | AWS Console, IAM: the function's execution role with its two policies (basic logging and the inline DynamoDB policy). Account id masked |
 | `shot-10-security-tests.png` | Terminal: malformed JSON gives `400`, a request from an unlisted origin gets no CORS header, and `GET /loans` (no such route) gives `404` |
+| `shot-11-lambda-env-normal.png` | Failure test, before: AWS Console, Lambda, Environment variables, `TABLE_NAME` is `KitKeeperLoans`. Account id masked |
+| `shot-12-api-500.png` | Failure test, during: `TABLE_NAME` was set to a wrong table name on the live function. `GET /loans/{id}` returns `500` and `{"error": "internal server error"}`, with no internal detail in the response |
+| `shot-13-cloudwatch-error.png` | Failure test, cause: CloudWatch Logs show the full traceback ending in `AccessDeniedException ... dynamodb:GetItem on resource: ...table/KitKeeperLoansWRONG`. The role may only touch the one table, so IAM refused the wrong one. Account id masked |
+| `shot-14-recovered-200.png` | Recovery: `TABLE_NAME` restored to `KitKeeperLoans`, the same request returns `200` and the same loan. No data was lost because the table was never touched |
 
 ## Command output (saved text)
 

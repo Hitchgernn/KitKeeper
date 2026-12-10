@@ -20,7 +20,8 @@ derived when read and never stored.
 
 ![KitKeeper architecture](docs/architecture.png)
 
-1. The client sends an HTTPS request to the HTTP API.
+0. A browser loads the static web client (`demo/index.html`) from AWS Amplify Hosting over HTTPS. Command-line clients such as curl skip this step.
+1. The client sends an HTTPS request to the HTTP API. The browser is allowed only because the API's CORS list names its origin.
 2. API Gateway matches the route, applies throttling (10 requests per second, burst 20) and invokes the function. Its resource policy trusts only this API.
 3. The Lambda function (Python 3.12, 128 MB, 10 s) runs under its execution role.
 4. The function calls DynamoDB over HTTPS through the AWS service endpoint, authorised by IAM.
@@ -37,6 +38,7 @@ derived when read and never stored.
 | IAM | Function execution role with four DynamoDB actions on one table |
 | CloudWatch Logs | Function logs, 7-day retention |
 | CloudFormation (via SAM) | Creates and deletes the whole stack from `template.yaml` |
+| Amplify Hosting | Serves the static web client (`demo/index.html`) over HTTPS. Created by hand (manual deploy), not by the SAM stack |
 | S3 | Holds the packaged function code during `sam deploy` (created by SAM) |
 
 There is no VPC and no NAT gateway. The execution role allows only `dynamodb:GetItem`, `PutItem`, `UpdateItem` and `DeleteItem`
@@ -131,6 +133,16 @@ sam delete
 
 Run this whenever the project is idle. It removes the API, function, table, log group and role.
 
+The Amplify app that hosts the web client is not part of the SAM stack, so delete it separately:
+
+```bash
+aws amplify list-apps --query "apps[].[name,appId]" --output text
+aws amplify delete-app --app-id <app-id>
+```
+
+Afterwards, `aws cloudformation describe-stacks --stack-name kitkeeper` should report that the stack does not exist,
+and `aws amplify list-apps` should return an empty list.
+
 ## Cost
 
 Expected total for the whole project is under USD 1. Lambda, DynamoDB and CloudWatch usage here sits inside the always-free
@@ -142,6 +154,13 @@ by the hour: NAT gateways, VPC endpoints, WAF, Secrets Manager, customer-managed
 
 - **No authentication yet.** The API is public while deployed. Mitigation: throttling, test data only, and the stack is deleted when idle.
   A Cognito JWT authorizer is a planned extension.
+- **Broad deployer permissions.** The IAM user that runs `sam deploy` has wide permissions for convenience in a single-person
+  account. The least-privilege claim applies to the function's execution role. In production the deployer would be limited to
+  the CloudFormation, Lambda, API Gateway, DynamoDB, IAM role and S3 actions SAM needs, and protected with MFA.
+- **No list endpoint.** There are four routes by design and the role has no `Scan` or `Query`. Listing all loans would need a
+  new route and a global secondary index.
+- **Cold start.** The first request after idle takes about 6.5 s, later requests about 0.1 s.
+- **Lambda concurrency limit of 10** on this account, so a burst of parallel requests can return `503`.
 - **No double-booking check.** With one entity there is no stock table to check against. A DynamoDB conditional write is the planned fix.
 - **Free tier expiry.** The AWS account has a time limit, so the stack is reproducible from this repository and evidence is saved in `evidence/`.
 

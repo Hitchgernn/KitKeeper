@@ -1,0 +1,97 @@
+# captured 2026-12-10T13:32:34Z, region ap-southeast-1
+# Security and robustness tests against the deployed API. No test here writes data.
+
+## 1. Bad input is rejected, nothing is stored
+
+$ curl -i -X POST "$API_URL/loans" -d "{not json"
+HTTP/2 400 
+content-type: application/json
+
+{"error": "request body must be valid JSON"}
+
+$ curl -i -X POST "$API_URL/loans" -d "[]"   (JSON, but not an object)
+HTTP/2 400 
+content-type: application/json
+
+{"error": "body must be a JSON object"}
+
+$ curl -i -X POST "$API_URL/loans" -d "{}"   (required fields missing)
+HTTP/2 400 
+content-type: application/json
+
+{"error": "equipmentName is required; borrowerName is required; borrowerEmail is required; dueDate is required"}
+
+## 2. Hostile ids and unknown routes do not reach the data
+
+$ curl -i "$API_URL/loans/..%2F..%2Fetc%2Fpasswd"
+HTTP/2 400 
+server: awselb/2.0
+content-type: text/html
+
+<html>
+<head><title>400 Bad Request</title></head>
+<body>
+<center><h1>400 Bad Request</h1></center>
+</body>
+</html>
+
+$ curl -i "$API_URL/loans/x' OR '1'='1"
+HTTP/2 404 
+content-type: application/json
+
+{"error": "loan not found"}
+
+$ curl -i -X DELETE "$API_URL/loans/does-not-exist"
+HTTP/2 404 
+content-type: application/json
+
+{"error": "loan not found"}
+
+$ curl -i "$API_URL/loans"   (no such route, nobody can list the table)
+HTTP/2 404 
+content-type: application/json
+
+{"message":"Not Found"}
+
+$ curl -i -X PATCH "$API_URL/loans/x"   (method not in the API)
+HTTP/2 404 
+content-type: application/json
+
+{"message":"Not Found"}
+
+## 3. CORS: only the three listed origins are answered
+
+$ curl -i -X OPTIONS "$API_URL/loans" -H "Origin: https://main.d1eiwl615cajkc.amplifyapp.com" -H "Access-Control-Request-Method: POST"
+HTTP/2 204 
+access-control-allow-origin: https://main.d1eiwl615cajkc.amplifyapp.com
+access-control-allow-methods: DELETE,GET,POST,PUT
+
+$ curl -i -X OPTIONS "$API_URL/loans" -H "Origin: http://localhost:8000" -H "Access-Control-Request-Method: POST"
+HTTP/2 204 
+access-control-allow-origin: http://localhost:8000
+access-control-allow-methods: DELETE,GET,POST,PUT
+
+$ curl -i -X OPTIONS "$API_URL/loans" -H "Origin: https://evil.example" -H "Access-Control-Request-Method: POST"
+HTTP/2 204 
+
+## 4. IAM: what the function role may do (iam simulate-principal-policy, read-only)
+
+$ simulate dynamodb:GetItem dynamodb:PutItem dynamodb:UpdateItem dynamodb:DeleteItem on arn:aws:dynamodb:ap-southeast-1:<account-id>:table/KitKeeperLoans
+dynamodb:GetItem	allowed
+dynamodb:PutItem	allowed
+dynamodb:UpdateItem	allowed
+dynamodb:DeleteItem	allowed
+
+$ simulate dynamodb:Scan dynamodb:Query dynamodb:BatchWriteItem dynamodb:DeleteTable dynamodb:CreateTable on arn:aws:dynamodb:ap-southeast-1:<account-id>:table/KitKeeperLoans
+dynamodb:Scan	implicitDeny
+dynamodb:Query	implicitDeny
+dynamodb:BatchWriteItem	implicitDeny
+dynamodb:DeleteTable	implicitDeny
+dynamodb:CreateTable	implicitDeny
+
+$ simulate dynamodb:GetItem dynamodb:PutItem on arn:aws:dynamodb:ap-southeast-1:<account-id>:table/SomeOtherTable
+dynamodb:GetItem	implicitDeny
+dynamodb:PutItem	implicitDeny
+
+## 5. Known gap
+The API has no authentication yet (Cognito JWT authorizer is a planned extension). Mitigations: throttling (10 rps, burst 20), test data only, CORS limited to three origins, stack deleted when idle.

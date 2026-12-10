@@ -1,7 +1,7 @@
 # AWS evidence
 
 Proof that the KitKeeper stack was deployed to AWS (region `ap-southeast-1`, stack `kitkeeper`) and works end to end.
-Captured on 26 November 2026. The AWS account number is masked as `<account-id>` in every file and screenshot.
+Captured on 26 November 2026 (files 01 to 12) and 10 December 2026 (files 13 and 14). The AWS account number is masked as `<account-id>` in every file and screenshot.
 
 The Track C checks from the brief map to the files like this:
 
@@ -9,6 +9,8 @@ The Track C checks from the brief map to the files like this:
 |---|---|
 | API route | `shot-02`, `shot-03`, `shot-04`, `04-curl-tests.txt`, `08-api-gateway.txt` |
 | Function test | `04-curl-tests.txt`, `05-lambda-config.txt`, `10-cloudwatch-log-stream.txt` |
+| Data persistence | `13-persistence-test.txt`, `11-sample-loan-created.txt`, `12-dynamodb-items.txt` |
+| Security tests | `14-security-tests.txt`, `shot-05`, `06-iam-role-policy.txt` |
 | Storage permissions | `shot-05`, `06-iam-role-policy.txt`, `07-dynamodb-table.txt`, `shot-06`, `12-dynamodb-items.txt` |
 
 ## Screenshots (real terminal captures)
@@ -38,6 +40,8 @@ The Track C checks from the brief map to the files like this:
 | `10-cloudwatch-log-stream.txt` | Real invocation logs (request bodies are never logged) |
 | `11-sample-loan-created.txt` | The sample loan written for the DynamoDB checks |
 | `12-dynamodb-items.txt` | Items stored in the table |
+| `13-persistence-test.txt` | The loan written on 26 November is read back on 10 December, through the API and straight from DynamoDB, after the stack was updated |
+| `14-security-tests.txt` | Malformed and hostile requests, unknown routes, CORS allowed and blocked origins, and an IAM policy simulation showing the role can do only the four DynamoDB actions on the one table |
 
 ## Notes
 

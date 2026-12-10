@@ -1,0 +1,26 @@
+# captured 2026-12-10T13:32:30Z, region ap-southeast-1
+# Persistence test: a loan written on 2026-11-26 (see 11-sample-loan-created.txt) is read back through the API.
+# The stack was updated after the record was written (see LastUpdatedTime), so the record lives in DynamoDB, not in Lambda memory.
+
+$ aws cloudformation describe-stacks --stack-name kitkeeper   (status and last update)
+{
+    "CreationTime": "2026-11-26T13:10:24.759000+00:00",
+    "LastUpdatedTime": "2026-12-10T13:21:38.774000+00:00",
+    "StackStatus": "UPDATE_COMPLETE"
+}
+
+$ curl -i "$API_URL/loans/0f63a83c-2b10-43bf-acd1-20b8d4630a26"
+HTTP/2 200 
+date: Thu, 10 Dec 2026 13:32:33 GMT
+content-type: application/json
+content-length: 300
+apigw-requestid: IK99wijrSQ0EPZQ=
+
+{"loanDate": "2026-11-26", "borrowerName": "Demo Student", "loanId": "0f63a83c-2b10-43bf-acd1-20b8d4630a26", "dueDate": "2999-12-31", "status": "BORROWED", "borrowerEmail": "demo@example.com", "category": "Single-board computer", "equipmentName": "Raspberry Pi 4 (evidence sample)", "overdue": false}
+
+$ aws dynamodb get-item --table-name KitKeeperLoans --key {"loanId":{"S":"0f63a83c-2b10-43bf-acd1-20b8d4630a26"}} --query Item.[loanId.S,equipmentName.S,status.S]
+[
+    "0f63a83c-2b10-43bf-acd1-20b8d4630a26",
+    "Raspberry Pi 4 (evidence sample)",
+    "BORROWED"
+]
